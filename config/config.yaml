@@ -1,0 +1,184 @@
+# ALPHA Configuration
+# Copy to config.local.yaml and modify for your environment
+
+system:
+  name: "ALPHA"
+  version: "0.1.0"
+  debug: true
+  data_dir: "data"
+  log_level: "INFO"
+
+# Audio Pipeline
+audio:
+  sample_rate: 16000
+  channels: 1
+  chunk_size: 1024
+  vad_threshold: 0.5
+  vad_frame_ms: 30
+
+# Wake Word (Porcupine)
+wake_word:
+  enabled: true
+  access_key: ""  # Get from Picovoice Console (free for personal)
+  keywords:
+    - "alpha"
+    - "hey alpha"
+  sensitivities:
+    - 0.7
+    - 0.65
+
+# STT (Faster-Whisper + Multilingual Groq Turbo)
+stt:
+  engine: "faster-whisper"
+  model: "base"
+  device: "cpu"  # auto, cuda, cpu
+  compute_type: "int8"  # float16, int8_float16, int8
+  language: "en"
+  beam_size: 5
+  vad_filter: true
+  vad_parameters:
+    min_silence_duration_ms: 500
+    speech_pad_ms: 400
+  cloud_fallback:
+    enabled: true
+    provider: "groq"  # groq, openai
+    api_key: "${GROQ_API_KEY}"
+
+# TTS (Piper)
+tts:
+  engine: "piper"
+  voice: "en_US-lessac-medium"
+  speaker_id: 0
+  speed: 1.0
+  length_scale: 1.0
+  noise_scale: 0.667
+  noise_w: 0.8
+  sentence_silence: 0.2
+  cloud_fallback:
+    enabled: false
+    provider: "elevenlabs"
+    api_key: ""
+    voice_id: ""
+
+# LLM Configuration
+llm:
+  primary:
+    provider: "groq"
+    model: "qwen/qwen3.8-27b"
+    api_key: "${GROQ_API_KEY}"
+    temperature: 0.7
+    max_tokens: 4096
+    top_p: 0.9
+  backup:
+    provider: "gemini"
+    model: "gemini-flash-latest"
+    api_key: "${GEMINI_API_KEY}"
+    temperature: 0.7
+    max_tokens: 8192
+    top_p: 0.9
+  router:
+    strategy: "groq_first"  # groq_first, gemini_first, task_based
+    task_routing:
+      coding: "groq"
+      reasoning: "groq"
+      creative: "gemini"
+      vision: "gemini"
+      long_context: "gemini"
+
+# Function Calling / Tools
+tools:
+  enabled: true
+  parallel_execution: true
+  timeout_seconds: 30
+  max_retries: 2
+
+# Memory (ChromaDB)
+memory:
+  enabled: true
+  persist_dir: "data/chroma"
+  collection_name: "alpha_memory"
+  embedding_model: "sentence-transformers/all-MiniLM-L6-v2"
+  embedding_device: "cpu"
+  max_results: 10
+  similarity_threshold: 0.7
+
+# System Metrics
+metrics:
+  enabled: true
+  interval_seconds: 1
+  broadcast_ws: true
+  gpu_monitoring: true
+
+# Desktop Automation
+desktop:
+  enabled: true
+  platform: "windows"  # windows, linux, macos
+  screenshot_enabled: true
+  ocr_enabled: true
+  tesseract_path: ""  # Auto-detect, or set path
+
+# Home Assistant Integration
+home_assistant:
+  enabled: true
+  url: "http://homeassistant.local:8123"
+  token: "${HA_TOKEN}"
+  auto_discover: true
+  reconnect_interval: 30
+
+# WebSocket Server
+websocket:
+  host: "0.0.0.0"
+  port: 8765
+  ping_interval: 20
+  ping_timeout: 10
+  max_message_size: 10485760  # 10MB
+
+# HTTP API Server
+api:
+  host: "127.0.0.1"
+  port: 8000
+  cors_origins:
+    - "http://localhost:3000"
+    - "http://localhost:8000"
+    - "http://127.0.0.1:3000"
+    - "http://127.0.0.1:8000"
+    - "tauri://localhost"
+    - "capacitor://localhost"
+
+# Frontend
+frontend:
+  enabled: true
+  directory: "../frontend/public"
+  spa_mode: true
+
+# Security
+security:
+  jwt_secret: "${JWT_SECRET}"  # Generate with: openssl rand -hex 32
+  jwt_algorithm: "HS256"
+  jwt_expiry_hours: 24
+  api_key_enabled: false
+  api_keys: []
+
+# Logging
+logging:
+  level: "INFO"
+  format: "json"
+  file: "logs/alpha.log"
+  max_size_mb: 100
+  backup_count: 5
+
+# Scheduler
+scheduler:
+  enabled: true
+  timezone: "UTC"
+
+# Features Flags
+features:
+  voice_chat: true
+  desktop_control: true
+  home_automation: true
+  code_generation: true
+  web_browsing: true
+  document_rag: true
+  proactive_suggestions: true
+  multi_user: false
